@@ -45,7 +45,7 @@ interface TweetPanelProps {
 
 export function TweetPanel({ idPrefix, label, value, onChange }: TweetPanelProps) {
   const [preset, setPreset] = useState<PresetChoice | null>(null);
-  const [openSections, setOpenSections] = useState<Record<SectionKey, boolean>>(ALL_OPEN);
+  const [openSections, setOpenSections] = useState<Record<SectionKey, boolean>>(ALL_CLOSED);
 
   const handlePresetChange = (next: PresetChoice) => {
     setPreset(next);
