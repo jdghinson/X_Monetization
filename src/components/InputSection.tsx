@@ -50,6 +50,7 @@ export function InputSection({
             exit={reduce ? { opacity: 1, height: 'auto' } : { opacity: 0, height: 0 }}
             transition={{ duration: 0.2, ease: EASE_OUT }}
             style={{ overflow: 'hidden' }}
+            className="-mx-1.5 px-1.5"
           >
             <div className="flex flex-col gap-3 pt-3">{children}</div>
             {warning && (
