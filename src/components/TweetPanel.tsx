@@ -89,6 +89,8 @@ export function TweetPanel({ idPrefix, label, value, onChange }: TweetPanelProps
         onChange={handlePresetChange}
       />
 
+      {preset !== null && (
+        <>
       <InputSection
         title="Reach"
         open={openSections.reach}
@@ -179,6 +181,8 @@ export function TweetPanel({ idPrefix, label, value, onChange }: TweetPanelProps
           ))}
         </div>
       </InputSection>
+        </>
+      )}
     </div>
   );
 }
