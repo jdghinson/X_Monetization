@@ -27,7 +27,7 @@ export function InputSection({
         onClick={() => onOpenChange(!open)}
         aria-expanded={open}
         aria-controls={panelId}
-        className="flex items-center justify-between gap-3 text-left transition-colors duration-150 ease-out hover:text-ink"
+        className="flex min-h-[44px] w-full items-center justify-between gap-3 -mx-2 px-2 text-left transition-colors duration-150 ease-out hover:text-ink"
       >
         <h3 className="text-xs font-semibold uppercase tracking-wider text-ink/70">
           {title}
