@@ -1,21 +1,22 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { EASE_OUT } from '../lib/easings';
 
 interface InputSectionProps {
   title: string;
   warning?: string;
-  defaultOpen?: boolean;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   children: ReactNode;
 }
 
 export function InputSection({
   title,
   warning,
-  defaultOpen = true,
+  open,
+  onOpenChange,
   children,
 }: InputSectionProps) {
-  const [open, setOpen] = useState(defaultOpen);
   const reduce = useReducedMotion();
   const panelId = useId();
 
@@ -23,7 +24,7 @@ export function InputSection({
     <section className="flex flex-col border-t border-ink/15 pt-4 first:border-t-0 first:pt-0">
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => onOpenChange(!open)}
         aria-expanded={open}
         aria-controls={panelId}
         className="flex items-center justify-between gap-3 text-left transition-colors duration-150 ease-out hover:text-ink"

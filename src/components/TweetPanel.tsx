@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import type { TweetInput, Region, Category } from '../lib/types';
+import { PRESETS } from '../lib/presets';
 import { InputSection } from './InputSection';
 import { NumberInput } from './NumberInput';
-import { PresetButtons } from './PresetButtons';
+import { PresetSelect, type PresetChoice } from './PresetSelect';
 
 const REGIONS: Region[] = [
   'North America',
@@ -18,6 +20,22 @@ const CATEGORIES: Category[] = [
   'Adult content',
 ];
 
+type SectionKey = 'reach' | 'engagement' | 'audience' | 'category';
+
+const ALL_OPEN: Record<SectionKey, boolean> = {
+  reach: true,
+  engagement: true,
+  audience: true,
+  category: true,
+};
+
+const ALL_CLOSED: Record<SectionKey, boolean> = {
+  reach: false,
+  engagement: false,
+  audience: false,
+  category: false,
+};
+
 interface TweetPanelProps {
   idPrefix: string;
   label?: string;
@@ -26,8 +44,29 @@ interface TweetPanelProps {
 }
 
 export function TweetPanel({ idPrefix, label, value, onChange }: TweetPanelProps) {
-  const update = <K extends keyof TweetInput>(key: K, next: TweetInput[K]) =>
+  const [preset, setPreset] = useState<PresetChoice | null>(null);
+  const [openSections, setOpenSections] = useState<Record<SectionKey, boolean>>(ALL_OPEN);
+
+  const handlePresetChange = (next: PresetChoice) => {
+    setPreset(next);
+    if (next === 'custom') {
+      setOpenSections(ALL_OPEN);
+      return;
+    }
+    const p = PRESETS.find((x) => x.id === next);
+    if (p) {
+      onChange(p.values);
+      setOpenSections(ALL_CLOSED);
+    }
+  };
+
+  const update = <K extends keyof TweetInput>(key: K, next: TweetInput[K]) => {
     onChange({ ...value, [key]: next });
+    if (preset !== null && preset !== 'custom') setPreset('custom');
+  };
+
+  const toggleSection = (key: SectionKey) =>
+    setOpenSections((s) => ({ ...s, [key]: !s[key] }));
 
   const pctSum =
     value.verifiedPct + value.activePct + value.lowActivityPct + value.botPct;
@@ -43,9 +82,18 @@ export function TweetPanel({ idPrefix, label, value, onChange }: TweetPanelProps
           {label}
         </div>
       )}
-      <PresetButtons onApply={(values) => onChange(values)} />
 
-      <InputSection title="Reach">
+      <PresetSelect
+        id={`${idPrefix}-preset`}
+        value={preset}
+        onChange={handlePresetChange}
+      />
+
+      <InputSection
+        title="Reach"
+        open={openSections.reach}
+        onOpenChange={() => toggleSection('reach')}
+      >
         <NumberInput
           id={`${idPrefix}-impressions`}
           label="Impressions"
@@ -72,7 +120,11 @@ export function TweetPanel({ idPrefix, label, value, onChange }: TweetPanelProps
         </div>
       </InputSection>
 
-      <InputSection title="Engagement">
+      <InputSection
+        title="Engagement"
+        open={openSections.engagement}
+        onOpenChange={() => toggleSection('engagement')}
+      >
         <NumberInput id={`${idPrefix}-likes`} label="Likes" value={value.likes} onChange={(v) => update('likes', v)} />
         <NumberInput
           id={`${idPrefix}-dislikes`}
@@ -94,14 +146,23 @@ export function TweetPanel({ idPrefix, label, value, onChange }: TweetPanelProps
         />
       </InputSection>
 
-      <InputSection title="Audience Mix" warning={pctWarning}>
+      <InputSection
+        title="Audience Mix"
+        warning={pctWarning}
+        open={openSections.audience}
+        onOpenChange={() => toggleSection('audience')}
+      >
         <NumberInput id={`${idPrefix}-verified`} label="% Verified" value={value.verifiedPct} onChange={(v) => update('verifiedPct', v)} max={100} />
         <NumberInput id={`${idPrefix}-active`} label="% Active Real Users" value={value.activePct} onChange={(v) => update('activePct', v)} max={100} />
         <NumberInput id={`${idPrefix}-lowact`} label="% Low-Activity Users" value={value.lowActivityPct} onChange={(v) => update('lowActivityPct', v)} max={100} />
         <NumberInput id={`${idPrefix}-bots`} label="% Bots" value={value.botPct} onChange={(v) => update('botPct', v)} max={100} />
       </InputSection>
 
-      <InputSection title="Content Category">
+      <InputSection
+        title="Content Category"
+        open={openSections.category}
+        onOpenChange={() => toggleSection('category')}
+      >
         <div role="radiogroup" className="flex flex-col gap-2">
           {CATEGORIES.map((c) => (
             <label key={c} className="flex items-center gap-2 text-sm">
