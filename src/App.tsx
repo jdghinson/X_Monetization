@@ -17,7 +17,7 @@ export default function App() {
 
         <footer className="mt-16 border-t border-ink/15 pt-6 text-sm text-ink/70">
           <a
-            href="#"
+            href="https://jdegrafthinson.com/blog/how-twitter-could-fix-creator-monetization"
             className="underline underline-offset-4 transition-colors duration-150 ease-out hover:text-ink"
           >
             Read the thinking behind this calculator
