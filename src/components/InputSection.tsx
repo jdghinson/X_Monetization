@@ -21,7 +21,7 @@ export function InputSection({
   const panelId = useId();
 
   return (
-    <section className="flex flex-col border-t border-ink/15 pt-4 first:border-t-0 first:pt-0">
+    <section className="flex flex-col border-t border-ink/15 pt-2 first:border-t-0 first:pt-0">
       <button
         type="button"
         onClick={() => onOpenChange(!open)}
