@@ -15,25 +15,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Radix Select popover animation, origin-aware. */
-@keyframes scenario-in {
-  from { opacity: 0; transform: scale(0.97); }
-  to   { opacity: 1; transform: scale(1); }
-}
-@keyframes scenario-out {
-  from { opacity: 1; transform: scale(1); }
-  to   { opacity: 0; transform: scale(0.97); }
-}
-.scenario-content {
-  transform-origin: var(--radix-select-content-transform-origin);
-}
-.scenario-content[data-state="open"] {
-  animation: scenario-in 180ms var(--ease-out);
-}
-.scenario-content[data-state="closed"] {
-  animation: scenario-out 140ms var(--ease-out);
-}
-
 /* Respect reduced-motion: keep opacity and color, drop transforms. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

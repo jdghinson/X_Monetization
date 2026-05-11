@@ -1,5 +1,6 @@
-import { forwardRef, type ReactNode } from 'react';
-import * as Select from '@radix-ui/react-select';
+import { useEffect, useId, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { EASE_OUT } from '../lib/easings';
 
 export type PresetChoice = 'quality' | 'ragebait' | 'slop' | 'custom';
 
@@ -42,82 +43,102 @@ interface PresetSelectProps {
 }
 
 export function PresetSelect({ id, value, onChange }: PresetSelectProps) {
+  const [open, setOpen] = useState(false);
+  const reduce = useReducedMotion();
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const listboxId = useId();
+
   const selected = OPTIONS.find((o) => o.value === value) ?? null;
 
+  useEffect(() => {
+    if (!open) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (!wrapperRef.current) return;
+      if (!wrapperRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onDocClick);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDocClick);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  const handlePick = (v: PresetChoice) => {
+    onChange(v);
+    setOpen(false);
+  };
+
   return (
-    <div className="flex flex-col gap-1">
+    <div ref={wrapperRef} className="relative flex flex-col gap-1">
       <label
         htmlFor={id}
         className="text-xs font-semibold uppercase tracking-wider text-ink/70"
       >
         Scenario
       </label>
-      <Select.Root
-        value={value ?? undefined}
-        onValueChange={(v) => onChange(v as PresetChoice)}
+      <button
+        id={id}
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={listboxId}
+        onClick={() => setOpen((v) => !v)}
+        className="flex w-full items-center justify-between gap-3 rounded-md border border-ink/30 bg-cream px-3 py-2 text-left text-sm text-ink outline-none transition-colors duration-150 ease-out hover:border-ink/60 focus-visible:border-ink focus-visible:ring-1 focus-visible:ring-ink data-[open=true]:border-ink"
+        data-open={open}
       >
-        <Select.Trigger
-          id={id}
-          className="flex w-full items-center justify-between gap-3 rounded-md border border-ink/30 bg-cream px-3 py-2 text-left text-sm text-ink outline-none transition-colors duration-150 ease-out hover:border-ink/60 focus:border-ink focus:ring-1 focus:ring-ink data-[state=open]:border-ink"
-          aria-label="Scenario"
+        <span className={selected ? 'text-ink' : 'text-ink/50'}>
+          {selected ? selected.label : 'Select scenario…'}
+        </span>
+        <span
+          aria-hidden="true"
+          className="font-mono text-xs leading-none text-ink/60"
         >
-          <Select.Value placeholder="Select scenario…">
-            {selected ? selected.label : undefined}
-          </Select.Value>
-          <Select.Icon asChild>
-            <span
-              aria-hidden="true"
-              className="font-mono text-xs leading-none text-ink/60"
-            >
-              ▾
-            </span>
-          </Select.Icon>
-        </Select.Trigger>
+          ▾
+        </span>
+      </button>
 
-        <Select.Portal>
-          <Select.Content
-            position="popper"
-            sideOffset={6}
-            className="scenario-content z-50 max-h-[--radix-select-content-available-height] w-[--radix-select-trigger-width] overflow-hidden rounded-md border border-ink/20 bg-cream shadow-lg"
+      <AnimatePresence>
+        {open && (
+          <motion.ul
+            id={listboxId}
+            role="listbox"
+            aria-labelledby={id}
+            initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
+            animate={reduce ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
+            transition={{ duration: 0.18, ease: EASE_OUT }}
+            style={{ transformOrigin: 'top center' }}
+            className="absolute left-0 right-0 top-full z-50 mt-1.5 flex flex-col gap-0.5 overflow-hidden rounded-md border border-ink/20 bg-cream p-1 shadow-lg"
           >
-            <Select.Viewport className="p-1">
-              {OPTIONS.map((o) => (
-                <ScenarioItem key={o.value} value={o.value}>
-                  <div className="flex flex-col gap-0.5">
-                    <Select.ItemText>
-                      <span className="text-sm font-medium text-ink">
-                        {o.label}
-                      </span>
-                    </Select.ItemText>
-                    <span className="text-xs leading-snug text-ink/70">
+            {OPTIONS.map((o) => {
+              const active = o.value === value;
+              return (
+                <li key={o.value} role="option" aria-selected={active}>
+                  <button
+                    type="button"
+                    onClick={() => handlePick(o.value)}
+                    className={
+                      'group flex w-full flex-col items-start gap-0.5 rounded-sm px-3 py-2 text-left outline-none transition-colors duration-150 ease-out hover:bg-ink focus-visible:bg-ink ' +
+                      (active ? 'bg-ink/10' : '')
+                    }
+                  >
+                    <span className="text-sm font-medium text-ink group-hover:text-cream group-focus-visible:text-cream">
+                      {o.label}
+                    </span>
+                    <span className="text-xs leading-snug text-ink/70 group-hover:text-cream/85 group-focus-visible:text-cream/85">
                       {o.description}
                     </span>
-                  </div>
-                </ScenarioItem>
-              ))}
-            </Select.Viewport>
-          </Select.Content>
-        </Select.Portal>
-      </Select.Root>
+                  </button>
+                </li>
+              );
+            })}
+          </motion.ul>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
-
-interface ScenarioItemProps {
-  value: PresetChoice;
-  children: ReactNode;
-}
-
-const ScenarioItem = forwardRef<HTMLDivElement, ScenarioItemProps>(
-  function ScenarioItem({ value, children }, ref) {
-    return (
-      <Select.Item
-        ref={ref}
-        value={value}
-        className="relative flex cursor-pointer select-none items-start gap-2 rounded-sm px-3 py-2 outline-none transition-colors duration-150 ease-out data-[highlighted]:bg-ink data-[highlighted]:text-cream data-[state=checked]:bg-ink/10 data-[highlighted]:[&_*]:text-cream"
-      >
-        {children}
-      </Select.Item>
-    );
-  }
-);
