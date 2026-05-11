@@ -33,7 +33,7 @@ export function NumberInput({
           const next = e.target.value === '' ? 0 : Number(e.target.value);
           onChange(Number.isFinite(next) ? next : 0);
         }}
-        className="rounded-md border border-ink/30 bg-cream px-3 py-2 text-ink outline-none transition-colors duration-150 ease-out focus:border-ink focus:ring-1 focus:ring-ink"
+        className="rounded-md border border-ink/30 bg-cream px-3 py-2 text-ink shadow-[0_0_0_0_transparent] outline-none transition-[box-shadow,border-color] duration-150 ease-out hover:border-ink/50 focus:border-ink focus:shadow-[0_0_0_3px_rgba(45,13,1,0.10)]"
       />
       {helper && <p className="text-xs text-ink/70">{helper}</p>}
     </div>

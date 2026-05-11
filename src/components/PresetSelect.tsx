@@ -87,7 +87,7 @@ export function PresetSelect({ id, value, onChange }: PresetSelectProps) {
         aria-expanded={open}
         aria-controls={listboxId}
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center justify-between gap-3 rounded-md border border-ink/30 bg-cream px-3 py-2 text-left text-sm text-ink outline-none transition-colors duration-150 ease-out hover:border-ink/60 focus-visible:border-ink focus-visible:ring-1 focus-visible:ring-ink data-[open=true]:border-ink"
+        className="flex w-full items-center justify-between gap-3 rounded-md border border-ink/30 bg-cream px-3 py-2 text-left text-sm text-ink shadow-[0_0_0_0_transparent] outline-none transition-[box-shadow,border-color] duration-150 ease-out hover:border-ink/50 focus-visible:border-ink focus-visible:shadow-[0_0_0_3px_rgba(45,13,1,0.10)] data-[open=true]:border-ink"
         data-open={open}
       >
         <span className={selected ? 'text-ink' : 'text-ink/50'}>
