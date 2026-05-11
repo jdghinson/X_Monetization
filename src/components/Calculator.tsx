@@ -64,7 +64,7 @@ export function Calculator() {
       <ModeToggle mode={mode} onChange={handleModeChange} />
 
       {mode === 'single' ? (
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-start">
           <TweetPanel
             idPrefix="a"
             value={tweetA}
