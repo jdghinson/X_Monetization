@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local docs + agent/skill scaffolding
+docs/
+.agents/
