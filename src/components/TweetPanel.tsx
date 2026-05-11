@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import type { TweetInput, Region, Category } from '../lib/types';
 import { PRESETS } from '../lib/presets';
 import { InputSection } from './InputSection';
@@ -20,16 +19,17 @@ const CATEGORIES: Category[] = [
   'Adult content',
 ];
 
-type SectionKey = 'reach' | 'engagement' | 'audience' | 'category';
+export type SectionKey = 'reach' | 'engagement' | 'audience' | 'category';
+export type OpenSections = Record<SectionKey, boolean>;
 
-const ALL_OPEN: Record<SectionKey, boolean> = {
+export const ALL_OPEN: OpenSections = {
   reach: true,
   engagement: true,
   audience: true,
   category: true,
 };
 
-const ALL_CLOSED: Record<SectionKey, boolean> = {
+export const ALL_CLOSED: OpenSections = {
   reach: false,
   engagement: false,
   audience: false,
@@ -41,32 +41,43 @@ interface TweetPanelProps {
   label?: string;
   value: TweetInput;
   onChange: (next: TweetInput) => void;
+  preset: PresetChoice | null;
+  onPresetChange: (next: PresetChoice | null) => void;
+  openSections: OpenSections;
+  onOpenSectionsChange: (next: OpenSections) => void;
 }
 
-export function TweetPanel({ idPrefix, label, value, onChange }: TweetPanelProps) {
-  const [preset, setPreset] = useState<PresetChoice | null>(null);
-  const [openSections, setOpenSections] = useState<Record<SectionKey, boolean>>(ALL_CLOSED);
-
+export function TweetPanel({
+  idPrefix,
+  label,
+  value,
+  onChange,
+  preset,
+  onPresetChange,
+  openSections,
+  onOpenSectionsChange,
+}: TweetPanelProps) {
   const handlePresetChange = (next: PresetChoice) => {
-    setPreset(next);
     if (next === 'custom') {
-      setOpenSections(ALL_OPEN);
+      onPresetChange('custom');
+      onOpenSectionsChange(ALL_OPEN);
       return;
     }
     const p = PRESETS.find((x) => x.id === next);
     if (p) {
       onChange(p.values);
-      setOpenSections(ALL_CLOSED);
+      onPresetChange(next);
+      onOpenSectionsChange(ALL_CLOSED);
     }
   };
 
   const update = <K extends keyof TweetInput>(key: K, next: TweetInput[K]) => {
     onChange({ ...value, [key]: next });
-    if (preset !== null && preset !== 'custom') setPreset('custom');
+    if (preset !== null && preset !== 'custom') onPresetChange('custom');
   };
 
   const toggleSection = (key: SectionKey) =>
-    setOpenSections((s) => ({ ...s, [key]: !s[key] }));
+    onOpenSectionsChange({ ...openSections, [key]: !openSections[key] });
 
   const pctSum =
     value.verifiedPct + value.activePct + value.lowActivityPct + value.botPct;
@@ -76,7 +87,7 @@ export function TweetPanel({ idPrefix, label, value, onChange }: TweetPanelProps
       : undefined;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       {label && (
         <div className="text-xs font-semibold uppercase tracking-wider text-ink/60">
           {label}
